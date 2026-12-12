@@ -155,7 +155,7 @@ function drawPlayer(){
  var aB=air?-2.4:.25+.9*s,aF=air?-2.9:-2.4+.6*s;
  part(cx,'armB',aB-RIG.parts.armB.rest);part(cx,'head',.04*Math.sin(ph*2));part(cx,'armF',aF-RIG.parts.armF.rest);
  cx.restore();cx.restore()}
-var LINK='https://claude.ai/artifact/2WzNCLXJYhG8hoR76USGBz';
+var LINK='https://benedskor-cmyk.github.io/Beh-hrdinky/';
 var diff=ls('bh_diff');diff=diff===null?1:+diff;var DM=[.85,1,1.2],GP=[1.2,1,.85];
 function chips(){var b=document.querySelectorAll('#df button');for(var i=0;i<b.length;i++){b[i].className=(+b[i].getAttribute('data-d')===diff)?'on':'';b[i].onclick=function(){diff=+this.getAttribute('data-d');ls('bh_diff',diff);chips()}}}
 chips();
