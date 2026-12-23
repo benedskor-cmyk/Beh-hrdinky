@@ -24,7 +24,7 @@
   }
   body.pink { background: #ff5d8f; }
   body.teal { background: #19b8c4; }
-  /* vánoční režim 24.–31. 12. 2026 */
+  /* vánoční režim 23.–31. 12. 2026 */
   .xmas-only { display: none; }
   body.xmas { background: radial-gradient(circle at 50% 0%, #14663f 0%, #0b3d2e 55%, #07291e 100%); color: #fff; }
   body.xmas.pink { background: #ff5d8f; }
@@ -272,11 +272,11 @@
       : { name: "Beníček", cls: "teal", short: "B" };
   }
 
-  // Vánoční režim jen 24.–31. 12. 2026 podle místního data;
+  // Vánoční režim jen 23.–31. 12. 2026 podle místního data;
   // od 1. 1. 2027 se stránka sama vrací do běžného vzhledu.
   function isChristmas(date) {
     return date.getFullYear() === 2026 && date.getMonth() === 11 &&
-      date.getDate() >= 24 && date.getDate() <= 31;
+      date.getDate() >= 23 && date.getDate() <= 31;
   }
   var XMAS = isChristmas(new Date());
   if (XMAS) {
