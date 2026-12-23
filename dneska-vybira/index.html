@@ -6,6 +6,9 @@
 <title>Dneska vybírá</title>
 <meta name="description" content="Kdo dneska vybírá? Charlottka, nebo Beníček?">
 <meta name="theme-color" content="#ffd93b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
@@ -21,6 +24,48 @@
   }
   body.pink { background: #ff5d8f; }
   body.teal { background: #19b8c4; }
+  /* vánoční režim 24.–31. 12. 2026 */
+  .xmas-only { display: none; }
+  body.xmas { background: radial-gradient(circle at 50% 0%, #14663f 0%, #0b3d2e 55%, #07291e 100%); color: #fff; }
+  body.xmas.pink { background: #ff5d8f; }
+  body.xmas.teal { background: #19b8c4; }
+  body.xmas .xmas-only { display: block; }
+  .xmas-sub {
+    text-align: center; font-size: clamp(1.2rem, 5vw, 1.8rem); font-weight: 800;
+    color: #ffd93b; margin-top: 10px; text-shadow: 2px 2px 0 rgba(0,0,0,.25);
+  }
+  .garland {
+    position: fixed; top: 0; left: 0; right: 0; height: 26px; z-index: 30;
+    pointer-events: none;
+    background:
+      radial-gradient(circle 7px at 14px 13px, #ff4757 98%, transparent),
+      radial-gradient(circle 7px at 54px 13px, #ffd93b 98%, transparent),
+      radial-gradient(circle 7px at 94px 13px, #2ee6a8 98%, transparent),
+      radial-gradient(circle 7px at 134px 13px, #54c8ff 98%, transparent);
+    background-size: 160px 26px; background-repeat: repeat-x;
+    filter: drop-shadow(0 0 6px rgba(255,217,59,.8));
+  }
+  .snow { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .flake {
+    position: absolute; top: -4vh; color: #fff; opacity: .9;
+    animation: fall linear infinite; will-change: transform;
+  }
+  @keyframes fall {
+    to { transform: translateY(112vh) translateX(4vw) rotate(300deg); }
+  }
+  main, .calendar { position: relative; z-index: 2; }
+  body.xmas .bomb {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,.55) 0 7%, transparent 16%),
+      radial-gradient(circle at 72% 68%, #ffd93b 0 4%, transparent 6%),
+      radial-gradient(circle at 24% 74%, #ffd93b 0 4%, transparent 6%),
+      radial-gradient(circle at 80% 30%, #2ee6a8 0 4%, transparent 6%),
+      radial-gradient(circle at 32% 28%, #ff7b7b 0%, #d90429 48%, #8d0801 100%);
+    box-shadow: inset -18px -22px 0 rgba(0,0,0,.28), 0 18px 0 rgba(0,0,0,.18), 0 0 42px rgba(255,71,87,.45);
+  }
+  body.xmas .cap { background: linear-gradient(#ffe27a, #d9a400); }
+  body.xmas .count { color: #ffd93b; text-shadow: 2px 2px 0 rgba(0,0,0,.3); }
+  body.xmas .boom { color: #ffd93b; }
   h1 {
     font-size: clamp(2.2rem, 9vw, 4rem);
     font-weight: 800; line-height: 1.05; text-align: center;
@@ -153,15 +198,18 @@
   .day.empty { background: transparent; }
   .cal-note { text-align: center; margin-top: 14px; font-weight: 700; font-size: 1.05rem; }
   @media (prefers-reduced-motion: reduce) {
-    .bomb, .spark { animation: none; }
+    .bomb, .spark, .flake { animation: none; }
   }
 </style>
 </head>
 <body>
   <div class="flash" id="flash"></div>
+  <div class="garland xmas-only" aria-hidden="true"></div>
+  <div class="snow xmas-only" id="snow" aria-hidden="true"></div>
 
   <main id="mainView">
     <h1 id="title">Dneska<br>vybírá</h1>
+    <p class="xmas-sub xmas-only">🎄 Veselé Vánoce! 🎄</p>
 
     <div class="stage" id="stage">
       <div class="bomb-wrap" id="bombWrap">
@@ -224,6 +272,30 @@
       : { name: "Beníček", cls: "teal", short: "B" };
   }
 
+  // Vánoční režim jen 24.–31. 12. 2026 podle místního data;
+  // od 1. 1. 2027 se stránka sama vrací do běžného vzhledu.
+  function isChristmas(date) {
+    return date.getFullYear() === 2026 && date.getMonth() === 11 &&
+      date.getDate() >= 24 && date.getDate() <= 31;
+  }
+  var XMAS = isChristmas(new Date());
+  if (XMAS) {
+    document.body.classList.add("xmas");
+    var theme = document.querySelector('meta[name="theme-color"]');
+    if (theme) theme.setAttribute("content", "#0b3d2e");
+    var snow = document.getElementById("snow");
+    for (var s = 0; s < 60; s++) {
+      var flake = document.createElement("span");
+      flake.className = "flake";
+      flake.textContent = "❄";
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.fontSize = (10 + Math.random() * 18) + "px";
+      flake.style.animationDuration = (6 + Math.random() * 7) + "s";
+      flake.style.animationDelay = (-Math.random() * 10) + "s";
+      snow.appendChild(flake);
+    }
+  }
+
   var bomb = document.getElementById("bomb");
   var bombWrap = document.getElementById("bombWrap");
   var stage = document.getElementById("stage");
@@ -240,7 +312,9 @@
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
   function confetti() {
-    var colors = ["#ff5d8f", "#19b8c4", "#6c3df5", "#ffb300", "#2ee6a8", "#ffffff"];
+    var colors = XMAS
+      ? ["#d90429", "#14663f", "#ffd93b", "#ffffff", "#ff7b7b", "#2ee6a8"]
+      : ["#ff5d8f", "#19b8c4", "#6c3df5", "#ffb300", "#2ee6a8", "#ffffff"];
     var rect = stage.getBoundingClientRect();
     var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
     for (var i = 0; i < 90; i++) {
@@ -267,6 +341,7 @@
 
   function explode() {
     var who = whoFor(new Date());
+    boom.textContent = XMAS ? "🎁 BUM!" : "BUM!";
     bombWrap.style.visibility = "hidden";
     countEl.textContent = "";
     flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
@@ -297,10 +372,11 @@
     boom.classList.remove("go");
     countEl.textContent = "";
     // 5 sekund třepání, postupně rychleji, pak výbuch
+    var pre = XMAS ? "🎄 " : "";
     later(function () { bomb.classList.add("fast"); }, 2600);
-    later(function () { bomb.classList.add("faster"); countEl.textContent = "3…"; }, 3400);
-    later(function () { countEl.textContent = "2…"; }, 4000);
-    later(function () { countEl.textContent = "1…"; }, 4500);
+    later(function () { bomb.classList.add("faster"); countEl.textContent = pre + "3…"; }, 3400);
+    later(function () { countEl.textContent = pre + "2…"; }, 4000);
+    later(function () { countEl.textContent = pre + "1…"; }, 4500);
     later(explode, 5000);
   }
 
@@ -369,6 +445,9 @@
   });
 
   start();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
 </script>
 </body>
 </html>
