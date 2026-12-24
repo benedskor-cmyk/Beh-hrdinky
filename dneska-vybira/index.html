@@ -341,8 +341,9 @@
     visibility: visible;
   }
   #videoView video { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #videoBg { object-fit: cover; filter: blur(28px) brightness(.65); transform: scale(1.15); }
-  #videoMain { object-fit: contain; }
+  /* video je 16:9 na celou obrazovku televize, bez rozmazaných pruhů */
+  #videoMain { object-fit: cover; }
+  @media (orientation: portrait) { #videoMain { object-fit: contain; } }
   #videoHint {
     position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%);
     background: rgba(7,41,30,.82); color: #ffd93b;
@@ -462,7 +463,6 @@
   </section>
 
   <section id="videoView" aria-label="Vánoční video přání">
-    <video id="videoBg" muted playsinline preload="auto" aria-hidden="true"></video>
     <video id="videoMain" playsinline preload="auto"></video>
     <div id="videoHint">🔊 Klepni pro zvuk</div>
   </section>
@@ -681,15 +681,15 @@
   // Video je v repozitáři uložené jako textové části, stránka si je
   // na pozadí stáhne a složí, aby při prvním otočení už bylo připravené.
   var videoMain = document.getElementById("videoMain");
-  var videoBg = document.getElementById("videoBg");
   var videoHint = document.getElementById("videoHint");
   var videoReady = false;
   var showingVideo = false;
   var soundAllowed = false;
   var flipTimer = null;
   var VIDEO_PARTS = [
-    "video/vanoce-1.txt", "video/vanoce-2.txt",
-    "video/vanoce-3.txt", "video/vanoce-4.txt"
+    "video/vanoce16-1.txt", "video/vanoce16-2.txt",
+    "video/vanoce16-3.txt", "video/vanoce16-4.txt",
+    "video/vanoce16-5.txt", "video/vanoce16-6.txt"
   ];
   Promise.all(VIDEO_PARTS.map(function (p) {
     return fetch(p).then(function (r) {
@@ -703,16 +703,13 @@
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     var url = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
     videoMain.src = url;
-    videoBg.src = url;
     videoReady = true;
     if (showingVideo) playVideo();
   }).catch(function () { /* bez videa stránka běží dál jako doposud */ });
 
   function playVideo() {
     if (!videoReady) return;
-    try { videoMain.currentTime = 0; videoBg.currentTime = 0; } catch (e) {}
-    videoBg.muted = true;
-    videoBg.play().catch(function () {});
+    try { videoMain.currentTime = 0; } catch (e) {}
     videoMain.muted = !soundAllowed;
     var p = videoMain.play();
     if (p && p.catch) {
@@ -737,7 +734,6 @@
       playVideo();
     } else {
       videoMain.pause();
-      videoBg.pause();
       videoHint.classList.remove("show");
       // po návratu proběhne vše jako doposud od začátku
       if (!mainView.classList.contains("hidden")) start();
@@ -756,7 +752,6 @@
     if (document.hidden) {
       clearTimeout(flipTimer);
       videoMain.pause();
-      videoBg.pause();
     } else {
       if (showingVideo) playVideo();
       scheduleFlip();
