@@ -173,6 +173,35 @@
   .svc .one { background: #10222e; color: #fff; border-radius: 12px; padding: 8px 14px; }
   .svc .one b { color: #2ee6a8; }
   .svc .dis { background: #123a8f; color: #fff; border-radius: 12px; padding: 10px 12px; font-style: italic; }
+  /* pohádky 25. a 26. prosince */
+  .movies { width: min(94vw, 560px); margin-top: 4vh; text-align: center; }
+  .movies h2 { font-size: clamp(1.6rem, 6.5vw, 2.3rem); font-weight: 900; }
+  .movies .hint { font-weight: 700; margin-top: 6px; font-size: 1.05rem; }
+  .movie-day { margin-top: 22px; }
+  .movie-day h3 { font-size: clamp(1.3rem, 5.5vw, 1.8rem); font-weight: 900; margin-bottom: 10px; }
+  .movie-day h3 .who-pink { color: #ff5d8f; }
+  .movie-day h3 .who-teal { color: #19b8c4; }
+  body.xmas .movie-day h3 .who-pink { color: #ff8fab; }
+  body.xmas .movie-day h3 .who-teal { color: #4fe3ee; }
+  .movie {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    background: #fff; color: #2b1b5e; border: 4px solid transparent;
+    border-radius: 20px; box-shadow: 0 6px 0 rgba(43,27,94,.25);
+    padding: 14px 16px; margin-top: 10px; cursor: pointer;
+    font-family: inherit; text-align: left;
+    transition: transform .1s ease, box-shadow .1s ease, border-color .15s ease, background .15s ease;
+  }
+  .movie:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(43,27,94,.25); }
+  .movie .time { font-size: 1.35rem; font-weight: 900; white-space: nowrap; }
+  .movie .station {
+    background: #2b1b5e; color: #fff; border-radius: 10px;
+    padding: 4px 10px; font-weight: 800; white-space: nowrap;
+  }
+  .movie .mtitle { font-size: 1.2rem; font-weight: 800; flex: 1; }
+  .movie .check { font-size: 1.6rem; font-weight: 900; visibility: hidden; }
+  .movie.selected { border-color: #ffb300; background: #fff7d6; }
+  .movie.selected .check { visibility: visible; }
+  .movie-note { margin-top: 16px; font-weight: 700; font-size: .98rem; opacity: .9; }
   .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
   .btn { padding: 14px 30px; font-size: 1.25rem; font-weight: 800; min-height: 60px; }
   .cal-btn { width: 92px; height: 76px; font-size: 2rem; }
@@ -237,6 +266,52 @@
       <a class="svc" href="https://www.oneplay.cz" target="_blank" rel="noopener" aria-label="Oneplay"><span class="one"><b>▶</b> one</span></a>
       <a class="svc" href="https://www.disneyplus.com" target="_blank" rel="noopener" aria-label="Disney+"><span class="dis">Disney+</span></a>
     </nav>
+
+    <section class="movies" aria-label="Pohádky 25. a 26. prosince">
+      <h2>🎬 Pohádky proti sobě</h2>
+      <p class="hint">Klepni na pohádku a označ volbu pro rodinu.</p>
+
+      <div class="movie-day" data-day="2026-12-25">
+        <h3>25. prosince vybírá <span class="who-pink">Charlottka</span></h3>
+        <button class="movie" data-movie="andel-pane-2" aria-pressed="false">
+          <span class="time">20:10</span><span class="station">ČT1</span>
+          <span class="mtitle">Anděl Páně 2</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="sam-doma-2" aria-pressed="false">
+          <span class="time">20:15</span><span class="station">Prima</span>
+          <span class="mtitle">Sám doma 2</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="nejvetsi-dar" aria-pressed="false">
+          <span class="time">20:20</span><span class="station">Nova</span>
+          <span class="mtitle">Největší dar</span><span class="check">✓</span>
+        </button>
+      </div>
+
+      <div class="movie-day" data-day="2026-12-26">
+        <h3>26. prosince vybírá <span class="who-teal">Beníček</span></h3>
+        <button class="movie" data-movie="tri-orisky" aria-pressed="false">
+          <span class="time">15:50</span><span class="station">ČT1</span>
+          <span class="mtitle">Tři oříšky pro Popelku</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="tri-bratri" aria-pressed="false">
+          <span class="time">15:55</span><span class="station">Nova</span>
+          <span class="mtitle">Tři bratři</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="o-vanocni-hvezde" aria-pressed="false">
+          <span class="time">20:10</span><span class="station">ČT1</span>
+          <span class="mtitle">O vánoční hvězdě</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="s-certy-nejsou-zerty" aria-pressed="false">
+          <span class="time">20:15</span><span class="station">Prima</span>
+          <span class="mtitle">S čerty nejsou žerty</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="certova-nevesta" aria-pressed="false">
+          <span class="time">20:20</span><span class="station">Nova</span>
+          <span class="mtitle">Čertova nevěsta</span><span class="check">✓</span>
+        </button>
+      </div>
+      <p class="movie-note">Označená volba zůstane uložená v tomto zařízení.</p>
+    </section>
 
     <div class="row">
       <button class="btn cal-btn" id="calOpen" aria-label="Kalendář">📅</button>
@@ -442,6 +517,31 @@
   });
   document.getElementById("nextMonth").addEventListener("click", function () {
     calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar();
+  });
+
+  // Pohádky 25. a 26. prosince: klepnutí označí volbu dne,
+  // uloženou jen v prohlížeči tohoto zařízení.
+  document.querySelectorAll(".movie-day").forEach(function (dayEl) {
+    var day = dayEl.getAttribute("data-day");
+    var key = "dneska-vybira-pohadka-" + day;
+    var buttons = dayEl.querySelectorAll(".movie");
+    function paint(chosen) {
+      buttons.forEach(function (b) {
+        var on = b.getAttribute("data-movie") === chosen;
+        b.classList.toggle("selected", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(key); } catch (e) {}
+    if (saved) paint(saved);
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var chosen = b.getAttribute("data-movie");
+        paint(chosen);
+        try { localStorage.setItem(key, chosen); } catch (e) {}
+      });
+    });
   });
 
   start();
