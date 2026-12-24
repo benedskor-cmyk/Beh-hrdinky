@@ -6,6 +6,9 @@
 <title>Dneska vybírá</title>
 <meta name="description" content="Kdo dneska vybírá? Charlottka, nebo Beníček?">
 <meta name="theme-color" content="#ffd93b">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -202,6 +205,40 @@
   .movie.selected { border-color: #ffb300; background: #fff7d6; }
   .movie.selected .check { visibility: visible; }
   .movie-note { margin-top: 16px; font-weight: 700; font-size: .98rem; opacity: .9; }
+  /* vánoční grafika sekce pohádek */
+  .movies {
+    background: linear-gradient(180deg, #0f5132 0%, #0b3d2e 60%, #07291e 100%);
+    color: #fff; border: 4px solid #d9a400; border-radius: 28px;
+    padding: 26px 16px 20px; position: relative; overflow: hidden;
+    box-shadow: 0 10px 0 rgba(0,0,0,.18), 0 0 34px rgba(217,164,0,.35);
+  }
+  .movies::before {
+    content: "🔴 🟡 🟢 🔵 🔴 🟡 🟢 🔵 🔴 🟡";
+    position: absolute; top: 6px; left: 0; right: 0;
+    font-size: .95rem; letter-spacing: .35em; text-align: center;
+    filter: drop-shadow(0 0 5px rgba(255,217,59,.9));
+  }
+  .movies::after {
+    content: "❄  ❄     ❄  ❄     ❄  ❄";
+    position: absolute; bottom: 4px; left: 0; right: 0;
+    color: rgba(255,255,255,.55); font-size: 1rem; text-align: center;
+    pointer-events: none;
+  }
+  .movies h2 { color: #ffd93b; text-shadow: 2px 2px 0 rgba(0,0,0,.35); margin-top: 14px; }
+  .movies .hint { color: #fff; }
+  .movie-day h3 { color: #fff; }
+  .movie-day h3 .who-pink { color: #ff8fab; }
+  .movie-day h3 .who-teal { color: #4fe3ee; }
+  .movie { background: #fffdf4; border-color: rgba(217,164,0,.45); }
+  .movie .station { background: #b3001b; }
+  .movie .time { color: #0b3d2e; }
+  .movie.selected {
+    background: linear-gradient(180deg, #fff3b0, #ffd93b);
+    border-color: #d90429;
+    box-shadow: 0 6px 0 rgba(0,0,0,.25), 0 0 18px rgba(255,217,59,.8);
+  }
+  .movie.selected .check { color: #b3001b; }
+  .movie-note { color: #ffe27a; }
   .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
   .btn { padding: 14px 30px; font-size: 1.25rem; font-weight: 800; min-height: 60px; }
   .cal-btn { width: 92px; height: 76px; font-size: 2rem; }
@@ -268,7 +305,7 @@
     </nav>
 
     <section class="movies" aria-label="Pohádky 25. a 26. prosince">
-      <h2>🎬 Pohádky proti sobě</h2>
+      <h2>🎄 Pohádky proti sobě 🎄</h2>
       <p class="hint">Klepni na pohádku a označ volbu pro rodinu.</p>
 
       <div class="movie-day" data-day="2026-12-25">
