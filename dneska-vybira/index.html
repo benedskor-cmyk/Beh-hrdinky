@@ -317,8 +317,43 @@
     .movie .time { font-size: 1.02rem; }
     .movie .mtitle { font-size: .96rem; }
   }
+  /* otáčení stránky na vánoční video po 15 sekundách a zpět */
+  body { perspective: 1600px; }
+  #mainView, #calView {
+    transition: transform .9s ease-in-out;
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+  }
+  body.show-video #mainView, body.show-video #calView { transform: rotateY(90deg); }
+  .garland, .snow { transition: opacity .45s ease; }
+  body.show-video .garland, body.show-video .snow { opacity: 0; }
+  #videoView {
+    position: fixed; inset: 0; z-index: 60;
+    background: radial-gradient(circle at 50% 0%, #14663f 0%, #0b3d2e 55%, #07291e 100%);
+    transform: rotateY(-90deg);
+    transition: transform .9s ease-in-out, visibility 0s linear .9s;
+    visibility: hidden; overflow: hidden;
+    backface-visibility: hidden;
+  }
+  body.show-video #videoView {
+    transform: rotateY(0deg);
+    transition: transform .9s ease-in-out;
+    visibility: visible;
+  }
+  #videoView video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #videoBg { object-fit: cover; filter: blur(28px) brightness(.65); transform: scale(1.15); }
+  #videoMain { object-fit: contain; }
+  #videoHint {
+    position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%);
+    background: rgba(7,41,30,.82); color: #ffd93b;
+    border: 2px solid #d9a400; border-radius: 999px;
+    padding: 10px 22px; font-weight: 800; font-size: clamp(1rem, 2.4vw, 1.4rem);
+    display: none; white-space: nowrap; z-index: 2;
+  }
+  #videoHint.show { display: block; }
   @media (prefers-reduced-motion: reduce) {
     .bomb, .spark, .flake { animation: none; }
+    #mainView, #calView, #videoView { transition: none; }
   }
 </style>
 </head>
@@ -424,6 +459,12 @@
     <div class="grid" id="calGrid"></div>
     <p class="cal-note">Ch = Charlottka, B = Beníček</p>
     <div class="row"><button class="btn" id="calBack">Zpět</button></div>
+  </section>
+
+  <section id="videoView" aria-label="Vánoční video přání">
+    <video id="videoBg" muted playsinline preload="auto" aria-hidden="true"></video>
+    <video id="videoMain" playsinline preload="auto"></video>
+    <div id="videoHint">🔊 Klepni pro zvuk</div>
   </section>
 
 <script>
@@ -634,6 +675,94 @@
       });
     });
   });
+
+  // Vánoční video: stránka běží 15 sekund, pak se otočí na video
+  // přes celou obrazovku, po 15 sekundách se otočí zpět, pořád dokola.
+  // Video je v repozitáři uložené jako textové části, stránka si je
+  // na pozadí stáhne a složí, aby při prvním otočení už bylo připravené.
+  var videoMain = document.getElementById("videoMain");
+  var videoBg = document.getElementById("videoBg");
+  var videoHint = document.getElementById("videoHint");
+  var videoReady = false;
+  var showingVideo = false;
+  var soundAllowed = false;
+  var flipTimer = null;
+  var VIDEO_PARTS = [
+    "video/vanoce-1.txt", "video/vanoce-2.txt",
+    "video/vanoce-3.txt", "video/vanoce-4.txt"
+  ];
+  Promise.all(VIDEO_PARTS.map(function (p) {
+    return fetch(p).then(function (r) {
+      if (!r.ok) throw new Error(p);
+      return r.text();
+    });
+  })).then(function (parts) {
+    var b64 = parts.join("").replace(/\s+/g, "");
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+    videoMain.src = url;
+    videoBg.src = url;
+    videoReady = true;
+    if (showingVideo) playVideo();
+  }).catch(function () { /* bez videa stránka běží dál jako doposud */ });
+
+  function playVideo() {
+    if (!videoReady) return;
+    try { videoMain.currentTime = 0; videoBg.currentTime = 0; } catch (e) {}
+    videoBg.muted = true;
+    videoBg.play().catch(function () {});
+    videoMain.muted = !soundAllowed;
+    var p = videoMain.play();
+    if (p && p.catch) {
+      p.catch(function () {
+        // prohlížeč blokuje zvuk bez klepnutí: hrajeme potichu
+        videoMain.muted = true;
+        videoHint.classList.add("show");
+        videoMain.play().catch(function () {});
+      });
+    }
+    if (soundAllowed) videoHint.classList.remove("show");
+  }
+
+  function scheduleFlip() {
+    clearTimeout(flipTimer);
+    flipTimer = setTimeout(toggleFlip, 15000);
+  }
+  function toggleFlip() {
+    showingVideo = !showingVideo;
+    document.body.classList.toggle("show-video", showingVideo);
+    if (showingVideo) {
+      playVideo();
+    } else {
+      videoMain.pause();
+      videoBg.pause();
+      videoHint.classList.remove("show");
+      // po návratu proběhne vše jako doposud od začátku
+      if (!mainView.classList.contains("hidden")) start();
+    }
+    scheduleFlip();
+  }
+  // první klepnutí kdekoli povolí zvuk pro další otočení
+  document.addEventListener("pointerdown", function () {
+    soundAllowed = true;
+    if (showingVideo && videoMain.muted) {
+      videoMain.muted = false;
+      videoHint.classList.remove("show");
+    }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      clearTimeout(flipTimer);
+      videoMain.pause();
+      videoBg.pause();
+    } else {
+      if (showingVideo) playVideo();
+      scheduleFlip();
+    }
+  });
+  scheduleFlip();
 
   start();
   if ("serviceWorker" in navigator) {
