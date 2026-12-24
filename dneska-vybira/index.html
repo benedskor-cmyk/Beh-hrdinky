@@ -263,6 +263,60 @@
   .day.today { outline: 5px solid #2b1b5e; outline-offset: -2px; }
   .day.empty { background: transparent; }
   .cal-note { text-align: center; margin-top: 14px; font-weight: 700; font-size: 1.05rem; }
+  /* televize a široké obrazovky: vše na jednu obrazovku bez posouvání,
+     pohádky ve dvou sloupcích vedle bomby */
+  @media (min-width: 900px) and (orientation: landscape) {
+    body { padding: 14px 18px 16px; }
+    #mainView {
+      display: grid; width: min(98vw, 1760px);
+      grid-template-columns: minmax(340px, 38%) 1fr;
+      column-gap: 28px; align-items: start;
+    }
+    #mainView > h1, #mainView > .xmas-sub, #mainView > .stage,
+    #mainView > .name, #mainView > .count, #mainView > .services,
+    #mainView > .row { grid-column: 1; }
+    #mainView > h1 { margin-top: 0; font-size: clamp(2.4rem, 4.5vw, 3.6rem); }
+    body.pink #mainView > h1, body.teal #mainView > h1 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+    .xmas-sub { margin-top: 4px; font-size: clamp(1.1rem, 2vw, 1.6rem); }
+    .stage { width: min(32vw, 44vh, 420px); margin: 1.5vh auto 1vh; }
+    .name { font-size: clamp(2.8rem, 6vw, 5rem); margin: 3vh 0 2vh; }
+    .count { font-size: clamp(1.2rem, 2.4vw, 1.9rem); }
+    .services { margin: 2vh auto 0; max-width: 100%; }
+    .svc { width: 104px; height: 64px; }
+    #mainView > .row { margin-top: 12px; }
+    .movies {
+      grid-column: 2; grid-row: 1 / span 7;
+      width: 100%; margin-top: 0; padding: 36px 18px 16px;
+      display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px;
+      align-content: start;
+    }
+    .movies h2, .movies .hint, .movie-note { grid-column: 1 / -1; }
+    .movies h2 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); margin-top: 4px; }
+    .movies .hint { font-size: 1rem; margin-top: 2px; }
+    .movie-day { margin-top: 12px; }
+    .movie-day h3 { font-size: clamp(1.15rem, 1.9vw, 1.55rem); margin-bottom: 4px; }
+    .movie { padding: 9px 12px; margin-top: 7px; gap: 9px; border-radius: 14px; }
+    .movie .time { font-size: 1.15rem; }
+    .movie .station { padding: 3px 8px; font-size: .95rem; }
+    .movie .mtitle { font-size: 1.05rem; line-height: 1.2; }
+    .movie .check { font-size: 1.3rem; }
+    .movie-note { margin-top: 10px; font-size: .95rem; }
+    .calendar { width: min(94vw, 900px); }
+  }
+  /* nižší televizní rozlišení (např. 960×540 nebo 1280×720) */
+  @media (min-width: 900px) and (orientation: landscape) and (max-height: 760px) {
+    #mainView > h1 { font-size: 2.3rem; }
+    .stage { width: min(28vw, 36vh, 340px); }
+    .svc { width: 92px; height: 52px; }
+    .btn { min-height: 48px; padding: 8px 22px; }
+    .cal-btn { width: 76px; height: 56px; }
+    .movies { padding: 30px 14px 12px; }
+    .movies h2 { font-size: 1.55rem; }
+    .movie-day h3 { font-size: 1.15rem; }
+    .movie { padding: 7px 10px; margin-top: 6px; }
+    .movie .time { font-size: 1.02rem; }
+    .movie .mtitle { font-size: .96rem; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .bomb, .spark, .flake { animation: none; }
   }
