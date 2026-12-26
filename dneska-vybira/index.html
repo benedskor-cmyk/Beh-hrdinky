@@ -343,7 +343,7 @@
   #videoView video { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* obě videa jsou 16:9 a vyplní celou obrazovku televize,
      bez pruhů po stranách */
-  #videoView video { object-fit: cover; display: none; }
+  #videoView video { object-fit: contain; display: none; }
   #videoView video.active { display: block; }
   #videoHint {
     position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%);
@@ -684,7 +684,7 @@
   // Obě videa se stahují hned při otevření stránky, každé do
   // vlastního přehrávače, a smyčka na druhé video vždy počká,
   // nikdy ho nepřeskočí ani nenahradí prvním.
-  var PAGE_VERSION = "2026-12-26-4";
+  var PAGE_VERSION = "2026-12-26-5";
   var videoHint = document.getElementById("videoHint");
   var showing = null;
   var nextVideo = "klip";
