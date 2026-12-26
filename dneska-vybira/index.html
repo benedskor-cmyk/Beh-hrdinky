@@ -341,11 +341,11 @@
     visibility: visible;
   }
   #videoView video { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* přání je 16:9 na celou obrazovku televize, bez rozmazaných pruhů;
-     nové video je na výšku, ukazuje se celé bez ořezu */
+  /* obě videa jsou 16:9 na celou obrazovku televize;
+     nové video má po stranách rozmazané pozadí z téhož záběru,
+     takže na TV nejsou zelené pruhy a nic se neořezává */
   #videoMain { object-fit: cover; }
   @media (orientation: portrait) { #videoMain { object-fit: contain; } }
-  body.show-clip #videoMain { object-fit: contain; }
   #videoHint {
     position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%);
     background: rgba(7,41,30,.82); color: #ffd93b;
@@ -684,12 +684,13 @@
   // uložená jako textové části, stránka si je na pozadí stáhne a složí.
   // Když se stažení nepovede (např. část ještě není na serveru),
   // zkouší to znovu, dokud video není připravené.
-  var PAGE_VERSION = "2026-12-26-2";
+  var PAGE_VERSION = "2026-12-26-3";
   var videoMain = document.getElementById("videoMain");
   var videoHint = document.getElementById("videoHint");
   var showing = null;        // null = stránka, jinak klíč videa
   var nextVideo = "klip";    // nové video jde jako první, pak se střídají
   var soundAllowed = false;
+  var shownOnce = false;
   var flipTimer = null;
   var VIDEOS = {
     klip: { dur: 30000, zvuk: false, url: null, ready: false, loading: false, parts: [
@@ -708,7 +709,7 @@
     if (v.ready || v.loading) return;
     v.loading = true;
     Promise.all(v.parts.map(function (part) {
-      return fetch(part + "?v=" + PAGE_VERSION, { cache: "no-store" })
+      return fetch(part + "?v=" + PAGE_VERSION)
         .then(function (r) {
           if (!r.ok) throw new Error(part);
           return r.text();
@@ -722,14 +723,17 @@
       v.ready = true;
       v.loading = false;
       if (showing === key) playVideo();
+      // přání se stahuje až po novém videu, aby se první
+      // video stihlo načíst do prvního otočení stránky
+      if (key === "klip") loadVideo("prani");
     }).catch(function () {
       v.loading = false;
       setTimeout(function () { loadVideo(key); }, 8000);
     });
   }
-  // nové video se stahuje jako první, přání hned po něm
+  // nejdřív se stahuje jen nové video (menší soubor, celá
+  // šířka linky), přání až po něm
   loadVideo("klip");
-  loadVideo("prani");
 
   function playVideo() {
     if (!showing) return;
@@ -775,17 +779,17 @@
     var key = nextVideo;
     if (!VIDEOS[key].ready) {
       var other = (key === "klip") ? "prani" : "klip";
-      if (VIDEOS[other].ready) {
+      if (shownOnce && VIDEOS[other].ready) {
         key = other;
       } else {
-        // video se ještě stahuje: zkusíme to znovu za 3 sekundy,
-        // ať se ukáže hned, jak bude připravené
-        loadVideo("klip");
-        loadVideo("prani");
-        scheduleFlip(3000);
+        // video se ještě stahuje: stránka počká a otočí se
+        // hned, jak bude připravené, nic se nepřeskočí
+        loadVideo(key);
+        scheduleFlip(1000);
         return;
       }
     }
+    shownOnce = true;
     showing = key;
     nextVideo = (key === "klip") ? "prani" : "klip";
     document.body.classList.add("show-video");
