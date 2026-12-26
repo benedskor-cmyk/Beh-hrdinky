@@ -465,7 +465,7 @@
   </section>
 
   <section id="videoView" aria-label="Vánoční videa">
-    <video id="videoMain" playsinline preload="auto"></video>
+    <video id="videoMain" playsinline muted preload="auto"></video>
     <div id="videoHint">🔊 Klepni pro zvuk</div>
   </section>
 
@@ -679,35 +679,40 @@
   });
 
   // Vánoční videa ve smyčce: stránka běží 15 sekund, otočí se na
-  // video přání (15 sekund), zpět na stránku, pak na nové 30sekundové
-  // video bez zvuku a tak pořád dokola. Videa jsou v repozitáři uložená
-  // jako textové části, stránka si je na pozadí stáhne a složí, aby při
-  // prvním otočení už byla připravená.
+  // nové 30sekundové video bez zvuku, zpět na stránku, pak na video
+  // přání (15 sekund) a tak pořád dokola. Videa jsou v repozitáři
+  // uložená jako textové části, stránka si je na pozadí stáhne a složí.
+  // Když se stažení nepovede (např. část ještě není na serveru),
+  // zkouší to znovu, dokud video není připravené.
+  var PAGE_VERSION = "2026-12-26-2";
   var videoMain = document.getElementById("videoMain");
   var videoHint = document.getElementById("videoHint");
   var showing = null;        // null = stránka, jinak klíč videa
-  var nextVideo = "prani";   // videa se střídají
+  var nextVideo = "klip";    // nové video jde jako první, pak se střídají
   var soundAllowed = false;
   var flipTimer = null;
   var VIDEOS = {
-    prani: { dur: 15000, zvuk: true, url: null, ready: false, parts: [
-      "video/vanoce16-1.txt", "video/vanoce16-2.txt",
-      "video/vanoce16-3.txt", "video/vanoce16-4.txt",
-      "video/vanoce16-5.txt", "video/vanoce16-6.txt"
-    ] },
-    klip: { dur: 30000, zvuk: false, url: null, ready: false, parts: [
+    klip: { dur: 30000, zvuk: false, url: null, ready: false, loading: false, parts: [
       "video/klip30-1.txt", "video/klip30-2.txt",
       "video/klip30-3.txt", "video/klip30-4.txt",
       "video/klip30-5.txt", "video/klip30-6.txt"
+    ] },
+    prani: { dur: 15000, zvuk: true, url: null, ready: false, loading: false, parts: [
+      "video/vanoce16-1.txt", "video/vanoce16-2.txt",
+      "video/vanoce16-3.txt", "video/vanoce16-4.txt",
+      "video/vanoce16-5.txt", "video/vanoce16-6.txt"
     ] }
   };
-  Object.keys(VIDEOS).forEach(function (key) {
+  function loadVideo(key) {
     var v = VIDEOS[key];
+    if (v.ready || v.loading) return;
+    v.loading = true;
     Promise.all(v.parts.map(function (part) {
-      return fetch(part).then(function (r) {
-        if (!r.ok) throw new Error(part);
-        return r.text();
-      });
+      return fetch(part + "?v=" + PAGE_VERSION, { cache: "no-store" })
+        .then(function (r) {
+          if (!r.ok) throw new Error(part);
+          return r.text();
+        });
     })).then(function (parts) {
       var b64 = parts.join("").replace(/\s+/g, "");
       var bin = atob(b64);
@@ -715,9 +720,16 @@
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       v.url = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
       v.ready = true;
+      v.loading = false;
       if (showing === key) playVideo();
-    }).catch(function () { /* bez videa stránka běží dál jako doposud */ });
-  });
+    }).catch(function () {
+      v.loading = false;
+      setTimeout(function () { loadVideo(key); }, 8000);
+    });
+  }
+  // nové video se stahuje jako první, přání hned po něm
+  loadVideo("klip");
+  loadVideo("prani");
 
   function playVideo() {
     if (!showing) return;
@@ -741,6 +753,9 @@
     }
     if (!v.zvuk || soundAllowed) videoHint.classList.remove("show");
   }
+  videoMain.addEventListener("canplay", function () {
+    if (showing && videoMain.paused) playVideo();
+  });
 
   function scheduleFlip(ms) {
     clearTimeout(flipTimer);
@@ -758,10 +773,21 @@
       return;
     }
     var key = nextVideo;
-    if (!VIDEOS[key].ready) key = (key === "prani") ? "klip" : "prani";
-    if (!VIDEOS[key].ready) { scheduleFlip(15000); return; }
+    if (!VIDEOS[key].ready) {
+      var other = (key === "klip") ? "prani" : "klip";
+      if (VIDEOS[other].ready) {
+        key = other;
+      } else {
+        // video se ještě stahuje: zkusíme to znovu za 3 sekundy,
+        // ať se ukáže hned, jak bude připravené
+        loadVideo("klip");
+        loadVideo("prani");
+        scheduleFlip(3000);
+        return;
+      }
+    }
     showing = key;
-    nextVideo = (key === "prani") ? "klip" : "prani";
+    nextVideo = (key === "klip") ? "prani" : "klip";
     document.body.classList.add("show-video");
     document.body.classList.toggle("show-clip", key === "klip");
     playVideo();
@@ -786,10 +812,32 @@
   });
   scheduleFlip(15000);
 
-  start();
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
+  // Stránka si sama hlídá novější verzi a načte se znovu, aby
+  // v prohlížeči nezůstávala stará verze z mezipaměti.
+  function checkVersion() {
+    fetch("version.txt?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (t) {
+        if (t && t.trim() && t.trim() !== PAGE_VERSION) {
+          location.replace(location.pathname + "?v=" + t.trim());
+        }
+      }).catch(function () {});
   }
+  setTimeout(checkVersion, 4000);
+  setInterval(checkVersion, 60000);
+  // zrušit případný starý service worker a jeho mezipaměť
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (r) { r.unregister(); });
+    }).catch(function () {});
+  }
+  if (window.caches) {
+    caches.keys().then(function (ks) {
+      ks.forEach(function (k) { caches.delete(k); });
+    }).catch(function () {});
+  }
+
+  start();
 </script>
 </body>
 </html>
