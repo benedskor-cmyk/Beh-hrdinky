@@ -789,7 +789,7 @@
   // Obě videa se stahují hned při otevření stránky, každé do
   // vlastního přehrávače, a smyčka na druhé video vždy počká,
   // nikdy ho nepřeskočí ani nenahradí prvním.
-  var PAGE_VERSION = "2026-12-27-2";
+  var PAGE_VERSION = "2026-12-27-3";
   var videoHint = document.getElementById("videoHint");
   var showing = null;
   var nextVideo = "klip";
@@ -815,9 +815,9 @@
       "video/naroz-5.txt", "video/naroz-6.txt"
     ] }
   };
-  // Narozeninové přání pro Charlottku jen 28.–29. 12. 2026,
+  // Narozeninové přání pro Charlottku jen 27.–28. 12. 2026,
   // pak ze smyčky samo zmizí.
-  var BIRTHDAY = dateKey(TODAY) === "2026-12-28" || dateKey(TODAY) === "2026-12-29";
+  var BIRTHDAY = dateKey(TODAY) === "2026-12-27" || dateKey(TODAY) === "2026-12-28";
   var ORDER = BIRTHDAY ? ["klip", "prani", "naroz"] : ["klip", "prani"];
   function loadVideo(key) {
     var v = VIDEOS[key];
