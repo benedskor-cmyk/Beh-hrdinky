@@ -68,6 +68,29 @@
   }
   body.xmas .cap { background: linear-gradient(#ffe27a, #d9a400); }
   body.xmas .count { color: #ffd93b; text-shadow: 2px 2px 0 rgba(0,0,0,.3); }
+  /* novoroční režim 1. 1. 2027 */
+  body.newyear { background: radial-gradient(circle at 50% 0%, #1b2a6b 0%, #101a4a 55%, #0a1030 100%); color: #fff; }
+  body.newyear.pink { background: #ff5d8f; }
+  body.newyear.teal { background: #19b8c4; }
+  body.newyear .xmas-only { display: block; }
+  body.newyear .bomb {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,.55) 0 7%, transparent 16%),
+      radial-gradient(circle at 72% 68%, #ffd93b 0 4%, transparent 6%),
+      radial-gradient(circle at 24% 74%, #54c8ff 0 4%, transparent 6%),
+      radial-gradient(circle at 80% 30%, #ff5d8f 0 4%, transparent 6%),
+      radial-gradient(circle at 32% 28%, #7b8cff 0%, #2b3a9e 48%, #141d5e 100%);
+    box-shadow: inset -18px -22px 0 rgba(0,0,0,.28), 0 18px 0 rgba(0,0,0,.18), 0 0 42px rgba(84,200,255,.45);
+  }
+  body.newyear .cap { background: linear-gradient(#ffe27a, #d9a400); }
+  body.newyear .count { color: #ffd93b; text-shadow: 2px 2px 0 rgba(0,0,0,.3); }
+  body.newyear .boom { color: #ffd93b; }
+  .movies.silvestr {
+    background: linear-gradient(180deg, #1b2a6b 0%, #101a4a 60%, #0a1030 100%);
+    border-color: #ffd93b;
+  }
+  .movies.silvestr::before { content: "🎆 ✨ 🎇 ✨ 🎆 ✨ 🎇 ✨ 🎆"; }
+  .movies.silvestr::after { content: "✨  ✨     ✨  ✨     ✨  ✨"; }
   body.xmas .boom { color: #ffd93b; }
   h1 {
     font-size: clamp(2.2rem, 9vw, 4rem);
@@ -302,6 +325,8 @@
     .movie .check { font-size: 1.3rem; }
     .movie-note { margin-top: 10px; font-size: .95rem; }
     .calendar { width: min(94vw, 900px); }
+    body.no-movies #mainView { grid-template-columns: minmax(340px, 640px); justify-content: center; }
+    body.no-movies #mainView > * { grid-column: 1; }
   }
   /* nižší televizní rozlišení (např. 960×540 nebo 1280×720) */
   @media (min-width: 900px) and (orientation: landscape) and (max-height: 760px) {
@@ -395,7 +420,7 @@
       <a class="svc" href="https://www.disneyplus.com" target="_blank" rel="noopener" aria-label="Disney+"><span class="dis">Disney+</span></a>
     </nav>
 
-    <section class="movies" aria-label="Pohádky 25. a 26. prosince">
+    <section class="movies" id="pohadky" aria-label="Pohádky 25. a 26. prosince">
       <h2>🎄 Pohádky proti sobě 🎄</h2>
       <p class="hint">Klepni na pohádku a označ volbu pro rodinu.</p>
 
@@ -441,6 +466,53 @@
       <p class="movie-note">Označená volba zůstane uložená v tomto zařízení.</p>
     </section>
 
+
+    <section class="movies silvestr hidden" id="silvestr" aria-label="Silvestrovské a novoroční pořady">
+      <h2>🎆 Silvestr a Nový rok 🎆</h2>
+      <p class="hint">Klepni na pořad a označ volbu pro rodinu.</p>
+
+      <div class="movie-day" data-day="2026-12-31">
+        <h3>31. prosince vybírá <span class="who-pink">Charlottka</span></h3>
+        <button class="movie" data-movie="inkognito-silvestr" aria-pressed="false">
+          <span class="time">20:00</span><span class="station">Prima</span>
+          <span class="mtitle">Inkognito – Silvestr 2026</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="zazraky-prirody-silvestr" aria-pressed="false">
+          <span class="time">20:10</span><span class="station">ČT1</span>
+          <span class="mtitle">Zázraky přírody</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="na-lovu-silvestr" aria-pressed="false">
+          <span class="time">20:35</span><span class="station">Nova</span>
+          <span class="mtitle">Na lovu: Silvestrovský speciál</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="mozne-je-vsechno-silvestr" aria-pressed="false">
+          <span class="time">22:05</span><span class="station">Nova</span>
+          <span class="mtitle">Možné je všechno! Silvestr</span><span class="check">✓</span>
+        </button>
+      </div>
+
+      <div class="movie-day" data-day="2027-01-01">
+        <h3>1. ledna vybírá <span class="who-teal">Beníček</span></h3>
+        <button class="movie" data-movie="novorocni-koncert-cf" aria-pressed="false">
+          <span class="time">20:00</span><span class="station">ČT art</span>
+          <span class="mtitle">Novoroční koncert České filharmonie</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="neporazitelni" aria-pressed="false">
+          <span class="time">20:10</span><span class="station">ČT1</span>
+          <span class="mtitle">Neporazitelní</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="kouzlo-derby" aria-pressed="false">
+          <span class="time">20:15</span><span class="station">Prima</span>
+          <span class="mtitle">Kouzlo derby</span><span class="check">✓</span>
+        </button>
+        <button class="movie" data-movie="stastny-novy-rok" aria-pressed="false">
+          <span class="time">20:20</span><span class="station">Nova</span>
+          <span class="mtitle">Šťastný Nový rok</span><span class="check">✓</span>
+        </button>
+      </div>
+      <p class="movie-note">Označená volba zůstane uložená v tomto zařízení.</p>
+    </section>
+
     <div class="row">
       <button class="btn cal-btn" id="calOpen" aria-label="Kalendář">📅</button>
       <button class="btn hidden" id="again">💥 Ještě jednou</button>
@@ -481,17 +553,36 @@
       : { name: "Beníček", cls: "teal", short: "B" };
   }
 
-  // Vánoční režim jen 23.–31. 12. 2026 podle místního data;
-  // od 1. 1. 2027 se stránka sama vrací do běžného vzhledu.
+  // Dnešní datum; parametr ?nahled=RRRR-MM-DD slouží jen ke
+  // kontrole vzhledu pro jiný den, běžně se nepoužívá.
+  var TODAY = new Date();
+  var nahled = new URLSearchParams(location.search).get("nahled");
+  if (nahled && /^\d{4}-\d{2}-\d{2}$/.test(nahled)) {
+    var np = nahled.split("-");
+    TODAY = new Date(+np[0], +np[1] - 1, +np[2], 12, 0, 0);
+  }
+  function dateKey(date) {
+    return date.getFullYear() + "-" +
+      String(date.getMonth() + 1).padStart(2, "0") + "-" +
+      String(date.getDate()).padStart(2, "0");
+  }
+  // Vánoční režim 23.–31. 12. 2026, novoroční 1. 1. 2027;
+  // od 2. 1. 2027 se stránka sama vrací do běžného vzhledu.
+  // Vánoční videa zatím zůstávají i po Novém roce.
   function isChristmas(date) {
     return date.getFullYear() === 2026 && date.getMonth() === 11 &&
       date.getDate() >= 23 && date.getDate() <= 31;
   }
-  var XMAS = isChristmas(new Date());
-  if (XMAS) {
-    document.body.classList.add("xmas");
+  function isNewYear(date) { return dateKey(date) === "2027-01-01"; }
+  var XMAS = isChristmas(TODAY);
+  var NEWYEAR = isNewYear(TODAY);
+  var FESTIVE = XMAS || NEWYEAR;
+  if (FESTIVE) {
+    document.body.classList.add(XMAS ? "xmas" : "newyear");
+    var sub = document.querySelector(".xmas-sub");
+    if (sub && NEWYEAR) sub.textContent = "🎆 Šťastný nový rok! 🎆";
     var theme = document.querySelector('meta[name="theme-color"]');
-    if (theme) theme.setAttribute("content", "#0b3d2e");
+    if (theme) theme.setAttribute("content", XMAS ? "#0b3d2e" : "#101a4a");
     var snow = document.getElementById("snow");
     for (var s = 0; s < 60; s++) {
       var flake = document.createElement("span");
@@ -521,7 +612,7 @@
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
   function confetti() {
-    var colors = XMAS
+    var colors = FESTIVE
       ? ["#d90429", "#14663f", "#ffd93b", "#ffffff", "#ff7b7b", "#2ee6a8"]
       : ["#ff5d8f", "#19b8c4", "#6c3df5", "#ffb300", "#2ee6a8", "#ffffff"];
     var rect = stage.getBoundingClientRect();
@@ -549,8 +640,8 @@
   }
 
   function explode() {
-    var who = whoFor(new Date());
-    boom.textContent = XMAS ? "🎁 BUM!" : "BUM!";
+    var who = whoFor(TODAY);
+    boom.textContent = XMAS ? "🎁 BUM!" : (NEWYEAR ? "🎆 BUM!" : "BUM!");
     bombWrap.style.visibility = "hidden";
     countEl.textContent = "";
     flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
@@ -581,7 +672,7 @@
     boom.classList.remove("go");
     countEl.textContent = "";
     // 5 sekund třepání, postupně rychleji, pak výbuch
-    var pre = XMAS ? "🎄 " : "";
+    var pre = XMAS ? "🎄 " : (NEWYEAR ? "🎆 " : "");
     later(function () { bomb.classList.add("fast"); }, 2600);
     later(function () { bomb.classList.add("faster"); countEl.textContent = pre + "3…"; }, 3400);
     later(function () { countEl.textContent = pre + "2…"; }, 4000);
@@ -603,7 +694,7 @@
   var calGrid = document.getElementById("calGrid");
   var MONTHS = ["Leden","Únor","Březen","Duben","Květen","Červen","Červenec","Srpen","Září","Říjen","Listopad","Prosinec"];
   var DOW = ["Po","Út","St","Čt","Pá","So","Ne"];
-  var calCursor = new Date(); calCursor.setDate(1);
+  var calCursor = new Date(TODAY); calCursor.setDate(1);
 
   function renderCalendar() {
     var y = calCursor.getFullYear(), m = calCursor.getMonth();
@@ -616,7 +707,7 @@
     var first = new Date(y, m, 1);
     var offset = (first.getDay() + 6) % 7; // pondělí = 0
     var days = new Date(y, m + 1, 0).getDate();
-    var today = new Date();
+    var today = TODAY;
     for (var i = 0; i < offset; i++) {
       var empty = document.createElement("div"); empty.className = "day empty";
       calGrid.appendChild(empty);
@@ -635,7 +726,7 @@
     }
   }
   document.getElementById("calOpen").addEventListener("click", function () {
-    calCursor = new Date(); calCursor.setDate(1);
+    calCursor = new Date(TODAY); calCursor.setDate(1);
     renderCalendar();
     mainView.classList.add("hidden");
     calView.classList.remove("hidden");
@@ -653,8 +744,21 @@
     calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar();
   });
 
-  // Pohádky 25. a 26. prosince: klepnutí označí volbu dne,
-  // uloženou jen v prohlížeči tohoto zařízení.
+  // Pohádky jen do 26. 12. 2026, silvestrovský výběr jen
+  // 31. 12. 2026 a 1. 1. 2027; jindy žádná sekce pořadů.
+  (function () {
+    var key = dateKey(TODAY);
+    var pohadky = document.getElementById("pohadky");
+    var silvestr = document.getElementById("silvestr");
+    var showPohadky = key <= "2026-12-26";
+    var showSilvestr = key === "2026-12-31" || key === "2027-01-01";
+    pohadky.classList.toggle("hidden", !showPohadky);
+    silvestr.classList.toggle("hidden", !showSilvestr);
+    document.body.classList.toggle("no-movies", !showPohadky && !showSilvestr);
+  })();
+
+  // Pořady: klepnutí označí volbu dne, uloženou jen
+  // v prohlížeči tohoto zařízení.
   document.querySelectorAll(".movie-day").forEach(function (dayEl) {
     var day = dayEl.getAttribute("data-day");
     var key = "dneska-vybira-pohadka-" + day;
@@ -684,7 +788,7 @@
   // Obě videa se stahují hned při otevření stránky, každé do
   // vlastního přehrávače, a smyčka na druhé video vždy počká,
   // nikdy ho nepřeskočí ani nenahradí prvním.
-  var PAGE_VERSION = "2026-12-26-5";
+  var PAGE_VERSION = "2026-12-27-1";
   var videoHint = document.getElementById("videoHint");
   var showing = null;
   var nextVideo = "klip";
@@ -818,7 +922,9 @@
       .then(function (r) { return r.ok ? r.text() : null; })
       .then(function (t) {
         if (t && t.trim() && t.trim() !== PAGE_VERSION) {
-          location.replace(location.pathname + "?v=" + t.trim());
+          var q = new URLSearchParams(location.search);
+          q.set("v", t.trim());
+          location.replace(location.pathname + "?" + q.toString());
         }
       }).catch(function () {});
   }
