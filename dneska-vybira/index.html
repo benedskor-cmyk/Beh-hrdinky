@@ -538,6 +538,7 @@
   <section id="videoView" aria-label="Vánoční videa">
     <video id="videoKlip" playsinline muted preload="auto"></video>
     <video id="videoPrani" playsinline muted preload="auto"></video>
+    <video id="videoNaroz" playsinline muted preload="auto"></video>
     <div id="videoHint">🔊 Klepni pro zvuk</div>
   </section>
 
@@ -788,7 +789,7 @@
   // Obě videa se stahují hned při otevření stránky, každé do
   // vlastního přehrávače, a smyčka na druhé video vždy počká,
   // nikdy ho nepřeskočí ani nenahradí prvním.
-  var PAGE_VERSION = "2026-12-27-1";
+  var PAGE_VERSION = "2026-12-27-2";
   var videoHint = document.getElementById("videoHint");
   var showing = null;
   var nextVideo = "klip";
@@ -806,8 +807,18 @@
       "video/vanoce16-1.txt", "video/vanoce16-2.txt",
       "video/vanoce16-3.txt", "video/vanoce16-4.txt",
       "video/vanoce16-5.txt", "video/vanoce16-6.txt"
+    ] },
+    naroz: { dur: 15000, zvuk: false, ready: false, loading: false,
+      el: document.getElementById("videoNaroz"), parts: [
+      "video/naroz-1.txt", "video/naroz-2.txt",
+      "video/naroz-3.txt", "video/naroz-4.txt",
+      "video/naroz-5.txt", "video/naroz-6.txt"
     ] }
   };
+  // Narozeninové přání pro Charlottku jen 28.–29. 12. 2026,
+  // pak ze smyčky samo zmizí.
+  var BIRTHDAY = dateKey(TODAY) === "2026-12-28" || dateKey(TODAY) === "2026-12-29";
+  var ORDER = BIRTHDAY ? ["klip", "prani", "naroz"] : ["klip", "prani"];
   function loadVideo(key) {
     var v = VIDEOS[key];
     if (v.ready || v.loading) return;
@@ -839,6 +850,7 @@
   }
   loadVideo("klip");
   loadVideo("prani");
+  if (BIRTHDAY) loadVideo("naroz");
 
   function playVideo() {
     if (!showing) return;
@@ -868,7 +880,7 @@
   }
   function showVideo(key) {
     showing = key;
-    nextVideo = (key === "klip") ? "prani" : "klip";
+    nextVideo = ORDER[(ORDER.indexOf(key) + 1) % ORDER.length];
     Object.keys(VIDEOS).forEach(function (k) {
       VIDEOS[k].el.classList.toggle("active", k === key);
       if (k !== key) VIDEOS[k].el.pause();
@@ -878,17 +890,17 @@
     scheduleFlip(VIDEOS[key].dur);
   }
   function toggleFlip() {
-    if (showing === "klip") {
-      // druhé video hned po prvním, bez návratu na stránku;
-      // když ještě není stažené, počkáme na něj
-      if (!VIDEOS.prani.ready) { loadVideo("prani"); scheduleFlip(1000); return; }
-      showVideo("prani");
-      return;
-    }
-    if (showing === "prani") {
+    if (showing) {
+      var idx = ORDER.indexOf(showing);
+      if (idx >= 0 && idx < ORDER.length - 1) {
+        var nxt = ORDER[idx + 1];
+        if (!VIDEOS[nxt].ready) { loadVideo(nxt); scheduleFlip(1000); return; }
+        showVideo(nxt);
+        return;
+      }
       showing = null;
       document.body.classList.remove("show-video");
-      VIDEOS.prani.el.pause();
+      Object.keys(VIDEOS).forEach(function (k) { VIDEOS[k].el.pause(); });
       videoHint.classList.remove("show");
       if (!mainView.classList.contains("hidden")) start();
       scheduleFlip(15000);
