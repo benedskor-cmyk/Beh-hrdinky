@@ -420,7 +420,7 @@
       <a class="svc" href="https://www.disneyplus.com" target="_blank" rel="noopener" aria-label="Disney+"><span class="dis">Disney+</span></a>
     </nav>
 
-    <section class="movies" id="pohadky" aria-label="Pohádky 25. a 26. prosince">
+    <section class="movies hidden" id="pohadky" aria-label="Pohádky 25. a 26. prosince">
       <h2>🎄 Pohádky proti sobě 🎄</h2>
       <p class="hint">Klepni na pohádku a označ volbu pro rodinu.</p>
 
@@ -467,7 +467,7 @@
     </section>
 
 
-    <section class="movies silvestr hidden" id="silvestr" aria-label="Silvestrovské a novoroční pořady">
+    <section class="movies silvestr" id="silvestr" aria-label="Silvestrovské a novoroční pořady">
       <h2>🎆 Silvestr a Nový rok 🎆</h2>
       <p class="hint">Klepni na pořad a označ volbu pro rodinu.</p>
 
@@ -745,14 +745,15 @@
     calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar();
   });
 
-  // Pohádky jen do 26. 12. 2026, silvestrovský výběr jen
-  // 31. 12. 2026 a 1. 1. 2027; jindy žádná sekce pořadů.
+  // TV vysílání (silvestrovský a novoroční výběr) se na
+  // Benyho přání zobrazuje napořád, každý den. Pohádky
+  // skončily 26. 12. 2026 a obě sekce najednou by se na
+  // televizi nevešly, proto se už nezobrazují.
   (function () {
-    var key = dateKey(TODAY);
     var pohadky = document.getElementById("pohadky");
     var silvestr = document.getElementById("silvestr");
-    var showPohadky = key <= "2026-12-26";
-    var showSilvestr = key === "2026-12-31" || key === "2027-01-01";
+    var showPohadky = false;
+    var showSilvestr = true;
     pohadky.classList.toggle("hidden", !showPohadky);
     silvestr.classList.toggle("hidden", !showSilvestr);
     document.body.classList.toggle("no-movies", !showPohadky && !showSilvestr);
@@ -789,7 +790,7 @@
   // Obě videa se stahují hned při otevření stránky, každé do
   // vlastního přehrávače, a smyčka na druhé video vždy počká,
   // nikdy ho nepřeskočí ani nenahradí prvním.
-  var PAGE_VERSION = "2026-12-27-3";
+  var PAGE_VERSION = "2026-12-27-4";
   var videoHint = document.getElementById("videoHint");
   var showing = null;
   var nextVideo = "klip";
