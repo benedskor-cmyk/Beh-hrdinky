@@ -324,6 +324,8 @@
     .movie .mtitle { font-size: 1.05rem; line-height: 1.2; }
     .movie .check { font-size: 1.3rem; }
     .movie-note { margin-top: 10px; font-size: .95rem; }
+    .movies.daily .movie-day { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+    .movies.daily .movie-day h3 { grid-column: 1 / -1; }
     .calendar { width: min(94vw, 900px); }
     body.no-movies #mainView { grid-template-columns: minmax(340px, 640px); justify-content: center; }
     body.no-movies #mainView > * { grid-column: 1; }
@@ -467,47 +469,27 @@
     </section>
 
 
-    <section class="movies silvestr" id="silvestr" aria-label="Silvestrovské a novoroční pořady">
-      <h2>🎆 Silvestr a Nový rok 🎆</h2>
-      <p class="hint">Klepni na pořad a označ volbu pro rodinu.</p>
+    <section class="movies daily" id="tvPorady" data-date="2026-12-28" aria-label="Dnešní televizní pořady">
+      <h2>📺 Dnes večer 📺</h2>
+      <p class="hint" id="tvHint">Klepni na pořad a označ volbu pro rodinu.</p>
 
-      <div class="movie-day" data-day="2026-12-31">
-        <h3>31. prosince vybírá <span class="who-pink">Charlottka</span></h3>
-        <button class="movie" data-movie="inkognito-silvestr" aria-pressed="false">
-          <span class="time">20:00</span><span class="station">Prima</span>
-          <span class="mtitle">Inkognito – Silvestr 2026</span><span class="check">✓</span>
+      <div class="movie-day" data-day="2026-12-28">
+        <h3>Dnes 28. prosince vybírá <span class="who-teal">Beníček</span></h3>
+        <button class="movie" data-movie="kde-domov-muj-2026-12-28" aria-pressed="false">
+          <span class="time">18:25</span><span class="station">ČT1</span>
+          <span class="mtitle">Kde domov můj?</span><span class="check">✓</span>
         </button>
-        <button class="movie" data-movie="zazraky-prirody-silvestr" aria-pressed="false">
+        <button class="movie" data-movie="tajemstvi-stare-bambitky-2-2026-12-28" aria-pressed="false">
           <span class="time">20:10</span><span class="station">ČT1</span>
-          <span class="mtitle">Zázraky přírody</span><span class="check">✓</span>
+          <span class="mtitle">Tajemství staré bambitky 2</span><span class="check">✓</span>
         </button>
-        <button class="movie" data-movie="na-lovu-silvestr" aria-pressed="false">
-          <span class="time">20:35</span><span class="station">Nova</span>
-          <span class="mtitle">Na lovu: Silvestrovský speciál</span><span class="check">✓</span>
-        </button>
-        <button class="movie" data-movie="mozne-je-vsechno-silvestr" aria-pressed="false">
-          <span class="time">22:05</span><span class="station">Nova</span>
-          <span class="mtitle">Možné je všechno! Silvestr</span><span class="check">✓</span>
-        </button>
-      </div>
-
-      <div class="movie-day" data-day="2027-01-01">
-        <h3>1. ledna vybírá <span class="who-teal">Beníček</span></h3>
-        <button class="movie" data-movie="novorocni-koncert-cf" aria-pressed="false">
-          <span class="time">20:00</span><span class="station">ČT art</span>
-          <span class="mtitle">Novoroční koncert České filharmonie</span><span class="check">✓</span>
-        </button>
-        <button class="movie" data-movie="neporazitelni" aria-pressed="false">
-          <span class="time">20:10</span><span class="station">ČT1</span>
-          <span class="mtitle">Neporazitelní</span><span class="check">✓</span>
-        </button>
-        <button class="movie" data-movie="kouzlo-derby" aria-pressed="false">
+        <button class="movie" data-movie="spindl-2026-12-28" aria-pressed="false">
           <span class="time">20:15</span><span class="station">Prima</span>
-          <span class="mtitle">Kouzlo derby</span><span class="check">✓</span>
+          <span class="mtitle">Špindl</span><span class="check">✓</span>
         </button>
-        <button class="movie" data-movie="stastny-novy-rok" aria-pressed="false">
+        <button class="movie" data-movie="zakleta-jeskyne-2026-12-28" aria-pressed="false">
           <span class="time">20:20</span><span class="station">Nova</span>
-          <span class="mtitle">Šťastný Nový rok</span><span class="check">✓</span>
+          <span class="mtitle">Zakletá jeskyně</span><span class="check">✓</span>
         </button>
       </div>
       <p class="movie-note">Označená volba zůstane uložená v tomto zařízení.</p>
@@ -745,18 +727,26 @@
     calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar();
   });
 
-  // TV vysílání (silvestrovský a novoroční výběr) se na
-  // Benyho přání zobrazuje napořád, každý den. Pohádky
-  // skončily 26. 12. 2026 a obě sekce najednou by se na
-  // televizi nevešly, proto se už nezobrazují.
+  // TV vysílání se obnovuje každý den ráno a zobrazuje se
+  // napořád. Pohádky skončily 26. 12. 2026 a obě sekce
+  // najednou by se na televizi nevešly, proto se už
+  // nezobrazují. Když datum pořadů není dnešní (obnova se
+  // nepodařila), staré pořady se skryjí a sekce to poctivě
+  // řekne, místo aby je vydávala za dnešní.
   (function () {
     var pohadky = document.getElementById("pohadky");
-    var silvestr = document.getElementById("silvestr");
-    var showPohadky = false;
-    var showSilvestr = true;
-    pohadky.classList.toggle("hidden", !showPohadky);
-    silvestr.classList.toggle("hidden", !showSilvestr);
-    document.body.classList.toggle("no-movies", !showPohadky && !showSilvestr);
+    var tv = document.getElementById("tvPorady");
+    pohadky.classList.add("hidden");
+    tv.classList.remove("hidden");
+    document.body.classList.remove("no-movies");
+    if (tv.getAttribute("data-date") !== dateKey(TODAY)) {
+      var day = tv.querySelector(".movie-day");
+      var note = tv.querySelector(".movie-note");
+      if (day) day.classList.add("hidden");
+      if (note) note.classList.add("hidden");
+      document.getElementById("tvHint").textContent =
+        "Dnešní pořady se zatím nepodařilo ověřit.";
+    }
   })();
 
   // Pořady: klepnutí označí volbu dne, uloženou jen
@@ -790,7 +780,7 @@
   // Obě videa se stahují hned při otevření stránky, každé do
   // vlastního přehrávače, a smyčka na druhé video vždy počká,
   // nikdy ho nepřeskočí ani nenahradí prvním.
-  var PAGE_VERSION = "2026-12-27-4";
+  var PAGE_VERSION = "2026-12-28-1";
   var videoHint = document.getElementById("videoHint");
   var showing = null;
   var nextVideo = "klip";
