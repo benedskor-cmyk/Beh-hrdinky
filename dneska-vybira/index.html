@@ -727,31 +727,9 @@
     calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar();
   });
 
-  // TV vysílání se obnovuje každý den ráno a zobrazuje se
-  // napořád. Pohádky skončily 26. 12. 2026 a obě sekce
-  // najednou by se na televizi nevešly, proto se už
-  // nezobrazují. Když datum pořadů není dnešní (obnova se
-  // nepodařila), staré pořady se skryjí a sekce to poctivě
-  // řekne, místo aby je vydávala za dnešní.
-  (function () {
-    var pohadky = document.getElementById("pohadky");
-    var tv = document.getElementById("tvPorady");
-    pohadky.classList.add("hidden");
-    tv.classList.remove("hidden");
-    document.body.classList.remove("no-movies");
-    if (tv.getAttribute("data-date") !== dateKey(TODAY)) {
-      var day = tv.querySelector(".movie-day");
-      var note = tv.querySelector(".movie-note");
-      if (day) day.classList.add("hidden");
-      if (note) note.classList.add("hidden");
-      document.getElementById("tvHint").textContent =
-        "Dnešní pořady se zatím nepodařilo ověřit.";
-    }
-  })();
-
   // Pořady: klepnutí označí volbu dne, uloženou jen
   // v prohlížeči tohoto zařízení.
-  document.querySelectorAll(".movie-day").forEach(function (dayEl) {
+  function bindMovieDay(dayEl) {
     var day = dayEl.getAttribute("data-day");
     var key = "dneska-vybira-pohadka-" + day;
     var buttons = dayEl.querySelectorAll(".movie");
@@ -772,7 +750,95 @@
         try { localStorage.setItem(key, chosen); } catch (e) {}
       });
     });
-  });
+  }
+
+  // TV vysílání se zobrazuje napořád a stránka si dnešní pořady
+  // stahuje sama z rodinného Workeru (ČT1, Nova, Prima kolem
+  // 20.00), takže už není potřeba každé ráno nahrávat novou
+  // verzi stránky. V HTML zůstává poslední známý den jako
+  // záloha; když jeho datum není dnešní a stažení se nepodaří,
+  // staré pořady se skryjí a sekce to poctivě řekne, místo aby
+  // je vydávala za dnešní. Pohádky skončily 26. 12. 2026 a obě
+  // sekce najednou by se na televizi nevešly, proto se už
+  // nezobrazují.
+  (function () {
+    var pohadky = document.getElementById("pohadky");
+    var tv = document.getElementById("tvPorady");
+    pohadky.classList.add("hidden");
+    tv.classList.remove("hidden");
+    document.body.classList.remove("no-movies");
+    var todayKey = dateKey(TODAY);
+    if (tv.getAttribute("data-date") !== todayKey) {
+      var day = tv.querySelector(".movie-day");
+      var note = tv.querySelector(".movie-note");
+      if (day) day.classList.add("hidden");
+      if (note) note.classList.add("hidden");
+      document.getElementById("tvHint").textContent =
+        "Dnešní pořady se zatím nepodařilo ověřit.";
+    } else {
+      // záloha v HTML je dnešní, ať jde označit volbu i bez stažení
+      bindMovieDay(tv.querySelector(".movie-day"));
+    }
+    if (nahled) return; // náhled jiného dne nechává zálohu v HTML
+    var MONTHS_GEN = ["ledna","února","března","dubna","května","června",
+      "července","srpna","září","října","listopadu","prosince"];
+    function slug(s) {
+      return s.normalize("NFD").replace(/[̀-ͯ]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    }
+    function render(data) {
+      if (!data || !data.ok || data.date !== todayKey ||
+          !data.programmes || !data.programmes.length) return false;
+      var who = whoFor(TODAY);
+      var dayEl = tv.querySelector(".movie-day");
+      dayEl.setAttribute("data-day", todayKey);
+      dayEl.innerHTML = "";
+      var h3 = document.createElement("h3");
+      h3.appendChild(document.createTextNode(
+        "Dnes " + TODAY.getDate() + ". " + MONTHS_GEN[TODAY.getMonth()] + " vybírá "));
+      var whoSpan = document.createElement("span");
+      whoSpan.className = who.cls === "pink" ? "who-pink" : "who-teal";
+      whoSpan.textContent = who.name;
+      h3.appendChild(whoSpan);
+      dayEl.appendChild(h3);
+      data.programmes.forEach(function (p) {
+        var btn = document.createElement("button");
+        btn.className = "movie";
+        btn.setAttribute("data-movie", slug(p.title) + "-" + todayKey);
+        btn.setAttribute("aria-pressed", "false");
+        [["time", p.time], ["station", p.station],
+         ["mtitle", p.title], ["check", "✓"]].forEach(function (pair) {
+          var span = document.createElement("span");
+          span.className = pair[0];
+          span.textContent = pair[1];
+          btn.appendChild(span);
+        });
+        dayEl.appendChild(btn);
+      });
+      dayEl.classList.remove("hidden");
+      var note = tv.querySelector(".movie-note");
+      if (note) note.classList.remove("hidden");
+      document.getElementById("tvHint").textContent =
+        "Klepni na pořad a označ volbu pro rodinu.";
+      tv.setAttribute("data-date", todayKey);
+      bindMovieDay(dayEl);
+      return true;
+    }
+    function load(retries) {
+      fetch("https://tv-skorvanek-rodina.benedskor.workers.dev/api/tv-porady",
+            { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!render(data) && retries > 0) setTimeout(function () { load(retries - 1); }, 5000);
+        })
+        .catch(function () {
+          if (retries > 0) setTimeout(function () { load(retries - 1); }, 5000);
+        });
+    }
+    load(2);
+  })();
+
+  document.querySelectorAll("#pohadky .movie-day").forEach(bindMovieDay);
 
   // Vánoční videa ve smyčce na celou televizi: stránka 8 sekund,
   // nové 30sekundové video bez zvuku, hned po něm video přání
@@ -780,7 +846,7 @@
   // Obě videa se stahují hned při otevření stránky, každé do
   // vlastního přehrávače, a smyčka na druhé video vždy počká,
   // nikdy ho nepřeskočí ani nenahradí prvním.
-  var PAGE_VERSION = "2026-12-31-1";
+  var PAGE_VERSION = "2026-12-31-2";
   var videoHint = document.getElementById("videoHint");
   var showing = null;
   var nextVideo = "klip";
