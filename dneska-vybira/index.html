@@ -517,7 +517,8 @@
     <div class="row"><button class="btn" id="calBack">Zpět</button></div>
   </section>
 
-  <section id="videoView" aria-label="Vánoční videa">
+  <section id="videoView" aria-label="Videa">
+    <video id="videoOhnostroj" playsinline muted preload="auto"></video>
     <video id="videoKlip" playsinline muted preload="auto"></video>
     <video id="videoPrani" playsinline muted preload="auto"></video>
     <video id="videoNaroz" playsinline muted preload="auto"></video>
@@ -840,19 +841,26 @@
 
   document.querySelectorAll("#pohadky .movie-day").forEach(bindMovieDay);
 
-  // Vánoční videa ve smyčce na celou televizi: stránka 8 sekund,
-  // nové 30sekundové video bez zvuku, hned po něm video přání
-  // (15 sekund), zpět na stránku na 15 sekund a pořád dokola.
-  // Obě videa se stahují hned při otevření stránky, každé do
-  // vlastního přehrávače, a smyčka na druhé video vždy počká,
-  // nikdy ho nepřeskočí ani nenahradí prvním.
-  var PAGE_VERSION = "2026-12-31-2";
+  // Videa ve smyčce na celou televizi: stránka 8 sekund,
+  // ohňostroj 20 sekund bez zvuku, vánoční video 30 sekund,
+  // hned po něm video přání (15 sekund), zpět na stránku
+  // na 15 sekund a pořád dokola. Videa se stahují hned při
+  // otevření stránky, každé do vlastního přehrávače, ohňostroj
+  // jako první, a smyčka na další video vždy počká, nikdy ho
+  // nepřeskočí ani nenahradí jiným.
+  var PAGE_VERSION = "2027-01-02-1";
   var videoHint = document.getElementById("videoHint");
   var showing = null;
-  var nextVideo = "klip";
+  var nextVideo = "ohnostroj";
   var soundAllowed = false;
   var flipTimer = null;
   var VIDEOS = {
+    ohnostroj: { dur: 20000, zvuk: false, ready: false, loading: false,
+      el: document.getElementById("videoOhnostroj"), parts: [
+      "video/ohnostroj20-1.txt", "video/ohnostroj20-2.txt",
+      "video/ohnostroj20-3.txt", "video/ohnostroj20-4.txt",
+      "video/ohnostroj20-5.txt", "video/ohnostroj20-6.txt"
+    ] },
     klip: { dur: 30000, zvuk: false, ready: false, loading: false,
       el: document.getElementById("videoKlip"), parts: [
       "video/klip30-1.txt", "video/klip30-2.txt",
@@ -875,10 +883,10 @@
   // Narozeninové přání pro Charlottku jen 27.–28. 12. 2026,
   // pak ze smyčky samo zmizí.
   var BIRTHDAY = dateKey(TODAY) === "2026-12-27" || dateKey(TODAY) === "2026-12-28";
-  var ORDER = BIRTHDAY ? ["klip", "prani", "naroz"] : ["klip", "prani"];
+  var ORDER = BIRTHDAY ? ["ohnostroj", "klip", "prani", "naroz"] : ["ohnostroj", "klip", "prani"];
   function loadVideo(key) {
     var v = VIDEOS[key];
-    if (v.ready || v.loading) return;
+    if (v.ready || v.loading) return Promise.resolve();
     v.loading = true;
     var texts = [];
     var chain = Promise.resolve();
@@ -890,7 +898,7 @@
         }).then(function (t) { texts.push(t); });
       });
     });
-    chain.then(function () {
+    return chain.then(function () {
       var b64 = texts.join("").replace(/\s+/g, "");
       var bin = atob(b64);
       var bytes = new Uint8Array(bin.length);
@@ -905,9 +913,11 @@
       setTimeout(function () { loadVideo(key); }, 3000);
     });
   }
-  loadVideo("klip");
-  loadVideo("prani");
-  if (BIRTHDAY) loadVideo("naroz");
+  loadVideo("ohnostroj").then(function () {
+    loadVideo("klip");
+    loadVideo("prani");
+    if (BIRTHDAY) loadVideo("naroz");
+  });
 
   function playVideo() {
     if (!showing) return;
@@ -963,8 +973,8 @@
       scheduleFlip(15000);
       return;
     }
-    if (!VIDEOS.klip.ready) { loadVideo("klip"); scheduleFlip(1000); return; }
-    showVideo("klip");
+    if (!VIDEOS.ohnostroj.ready) { loadVideo("ohnostroj"); scheduleFlip(1000); return; }
+    showVideo("ohnostroj");
   }
   document.addEventListener("pointerdown", function () {
     soundAllowed = true;
